@@ -1,0 +1,146 @@
+version: '3.8'
+
+services:
+  postgres-account:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: account_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-account-data:/var/lib/postgresql/data
+
+  postgres-transaction:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: transaction_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres-transaction-data:/var/lib/postgresql/data
+
+  postgres-fraud:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fraud_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres-fraud-data:/var/lib/postgresql/data
+
+  postgres-reporting:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: reporting_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - postgres-reporting-data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://0.0.0.0:9092,CONTROLLER://0.0.0.0:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      CLUSTER_ID: 'MkU3OEVBNTcwNTJENDM2Qk'
+
+  elasticsearch:
+    image: elasticsearch:8.12.0
+    ports:
+      - "9200:9200"
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - ES_JAVA_OPTS=-Xms512m -Xmx512m
+    volumes:
+      - es-data:/usr/share/elasticsearch/data
+
+  api-gateway:
+    build: ./services/api-gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+      - kafka
+
+  account-service:
+    build: ./services/account-service
+    ports:
+      - "8081:8081"
+    depends_on:
+      - postgres-account
+      - redis
+      - kafka
+
+  transaction-service:
+    build: ./services/transaction-service
+    ports:
+      - "8082:8082"
+    depends_on:
+      - postgres-transaction
+      - redis
+      - kafka
+
+  fraud-service:
+    build: ./services/fraud-service
+    ports:
+      - "8083:8083"
+    depends_on:
+      - postgres-fraud
+      - redis
+      - kafka
+
+  reporting-service:
+    build: ./services/reporting-service
+    ports:
+      - "8084:8084"
+    depends_on:
+      - postgres-reporting
+      - elasticsearch
+      - kafka
+
+  notification-service:
+    build: ./services/notification-service
+    ports:
+      - "8085:8085"
+    depends_on:
+      - redis
+      - kafka
+
+  web-frontend:
+    build: ./web-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api-gateway
+
+volumes:
+  postgres-account-data:
+  postgres-transaction-data:
+  postgres-fraud-data:
+  postgres-reporting-data:
+  redis-data:
+  es-data:

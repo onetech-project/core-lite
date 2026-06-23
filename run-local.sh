@@ -39,14 +39,13 @@ log_ok()    { echo -e "${GREEN}[OK]${NC}    $1"; }
 log_warn()  { echo -e "${YELLOW}[WARN]${NC}  $1"; }
 log_err()   { echo -e "${RED}[ERROR]${NC} $1"; }
 
-check_port() {
-  local port=$1
-  local name=$2
-  if lsof -i :"$port" -sTCP:LISTEN -t >/dev/null 2>&1; then
-    log_ok "$name is running on port $port"
+check_infra() {
+  local service=$1
+  if docker compose ps "$service" --format '{{.State}}' 2>/dev/null | grep -q "running"; then
+    log_ok "$service is running"
     return 0
   else
-    log_err "$name is NOT running on port $port"
+    log_err "$service is NOT running"
     return 1
   fi
 }
@@ -87,19 +86,20 @@ echo -e "${NC}"
 log_info "Checking infrastructure services..."
 
 INFRA_OK=true
-check_port 5432 "PostgreSQL"      || INFRA_OK=false
-check_port 6379 "Redis"           || INFRA_OK=false
-check_port 9092 "Kafka"           || INFRA_OK=false
-check_port 9200 "Elasticsearch"   || INFRA_OK=false
+check_infra "postgres-account"      || INFRA_OK=false
+check_infra "postgres-transaction"  || INFRA_OK=false
+check_infra "postgres-fraud"        || INFRA_OK=false
+check_infra "postgres-reporting"    || INFRA_OK=false
+check_infra "redis"                 || INFRA_OK=false
+check_infra "kafka"                 || INFRA_OK=false
+check_infra "elasticsearch"         || INFRA_OK=false
 
 if [ "$INFRA_OK" = false ]; then
   echo ""
   log_err "Infrastructure services are not running."
   echo ""
-  echo "  Start them with Docker:"
-  echo "    docker-compose up -d postgres-account postgres-transaction postgres-fraud postgres-reporting redis kafka elasticsearch"
-  echo ""
-  echo "  Or start them manually if installed locally."
+  echo "  Start them with:"
+  echo "    docker compose up -d"
   echo ""
   exit 1
 fi

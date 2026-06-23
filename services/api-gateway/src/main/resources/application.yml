@@ -29,7 +29,7 @@ spring:
             - Path=/api/notifications/**
   data:
     redis:
-      host: ${REDIS_HOST:localhost}
+      host: ${REDIS_HOST:redis}
       port: ${REDIS_PORT:6379}
 
 management:

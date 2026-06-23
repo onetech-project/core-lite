@@ -49,14 +49,9 @@ cp .env.example .env
 
 # 3. Start all services
 docker-compose up -d --build
-
-# 4. Create Kafka topics
-docker exec kafka kafka-topics --create --topic trx.created --bootstrap-server localhost:9092 --partitions 3 --replication-factor 1 --if-not-exists
-docker exec kafka kafka-topics --create --topic trx.evaluated --bootstrap-server localhost:9092 --partitions 3 --replication-factor 1 --if-not-exists
-docker exec kafka kafka-topics --create --topic trx.completed --bootstrap-server localhost:9092 --partitions 3 --replication-factor 1 --if-not-exists
-docker exec kafka kafka-topics --create --topic account.events --bootstrap-server localhost:9092 --partitions 3 --replication-factor 1 --if-not-exists
-docker exec kafka kafka-topics --create --topic fraud.alerts --bootstrap-server localhost:9092 --partitions 3 --replication-factor 1 --if-not-exists
 ```
+
+Kafka topics are auto-created on first produce/consume — no manual setup needed.
 
 ### Access
 

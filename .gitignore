@@ -2,3 +2,8 @@ target/
 node_modules/
 dist/
 .mimocode/
+
+# IDE files
+.project
+.settings/
+.classpath

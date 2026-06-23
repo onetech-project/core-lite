@@ -1,15 +1,20 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 
-export default defineConfig({
-  plugins: [react()],
-  server: {
-    host: '0.0.0.0',
-    port: 3000,
-    proxy: {
-      '/accounts': 'http://localhost:8080',
-      '/transactions': 'http://localhost:8080',
-      '/reporting': 'http://localhost:8080'
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  const gatewayUrl = env.VITE_API_GATEWAY_URL || 'http://localhost:8080'
+
+  return {
+    plugins: [react()],
+    server: {
+      host: '0.0.0.0',
+      port: 3000,
+      proxy: {
+        '/accounts': gatewayUrl,
+        '/transactions': gatewayUrl,
+        '/reporting': gatewayUrl
+      }
     }
   }
 })

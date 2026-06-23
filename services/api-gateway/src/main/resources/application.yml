@@ -10,23 +10,38 @@ spring:
         - id: account-service
           uri: http://account-service:8081
           predicates:
-            - Path=/api/accounts/**
+            - Path=/accounts/**
+          filters:
+            - StripPrefix=0
+
         - id: transaction-service
           uri: http://transaction-service:8082
           predicates:
-            - Path=/api/transactions/**
+            - Path=/transactions/**
+          filters:
+            - StripPrefix=0
+
         - id: fraud-service
           uri: http://fraud-service:8083
           predicates:
-            - Path=/api/fraud/**
+            - Path=/fraud/**
+          filters:
+            - StripPrefix=0
+
         - id: reporting-service
           uri: http://reporting-service:8084
           predicates:
-            - Path=/api/reports/**
+            - Path=/reporting/**
+          filters:
+            - StripPrefix=0
+
         - id: notification-service
           uri: http://notification-service:8085
           predicates:
-            - Path=/api/notifications/**
+            - Path=/notifications/**
+          filters:
+            - StripPrefix=0
+
   data:
     redis:
       host: ${REDIS_HOST:redis}
@@ -37,3 +52,7 @@ management:
     web:
       exposure:
         include: health,info
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

@@ -13,7 +13,7 @@
 
     <artifactId>reporting-service</artifactId>
     <name>Reporting Service</name>
-    <description>Reporting & Analytics Service</description>
+    <description>Reporting &amp; Analytics Service</description>
 
     <dependencies>
         <dependency>

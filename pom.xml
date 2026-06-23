@@ -16,7 +16,7 @@
     <version>1.0.0-SNAPSHOT</version>
     <packaging>pom</packaging>
     <name>CoreLite</name>
-    <description>Real-time Transaction Processing & Fraud Detection</description>
+    <description>Real-time Transaction Processing &amp; Fraud Detection</description>
 
     <modules>
         <module>services/api-gateway</module>

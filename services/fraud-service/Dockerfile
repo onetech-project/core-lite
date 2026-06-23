@@ -1,5 +1,6 @@
 FROM eclipse-temurin:21-jdk AS build
 WORKDIR /app
+RUN apt-get update && apt-get install -y maven && rm -rf /var/lib/apt/lists/*
 COPY pom.xml .
 COPY services/api-gateway/pom.xml services/api-gateway/
 COPY services/account-service/pom.xml services/account-service/

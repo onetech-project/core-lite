@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -24,13 +25,13 @@ public class TransactionController {
         UUID accountId = UUID.fromString((String) request.get("accountId"));
         UUID counterpartyAccountId = UUID.fromString((String) request.get("counterpartyAccountId"));
         BigDecimal amount = new BigDecimal(request.get("amount").toString());
-        String merchantName = (String) request.get("merchantName");
+        String receiverName = (String) request.get("receiverName");
         String category = (String) request.get("category");
         String description = (String) request.get("description");
         String clientRef = (String) request.get("clientRef");
 
         Transaction transaction = transactionService.initiateTransfer(
-                accountId, counterpartyAccountId, amount, merchantName, category, description, clientRef);
+                accountId, counterpartyAccountId, amount, receiverName, category, description, clientRef);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of(
                 "id", transaction.getId(),
@@ -55,7 +56,20 @@ public class TransactionController {
     }
 
     @GetMapping("/account/{accountId}")
-    public ResponseEntity<?> getTransactionsByAccount(@PathVariable UUID accountId) {
-        return ResponseEntity.ok(transactionService.getTransactionsByAccount(accountId));
+    public ResponseEntity<List<Map<String, Object>>> getTransactionsByAccount(@PathVariable UUID accountId) {
+        List<Transaction> transactions = transactionService.getTransactionsByAccount(accountId);
+        List<Map<String, Object>> body = transactions.stream()
+                .map(t -> Map.<String, Object>of(
+                        "id", t.getId(),
+                        "refNumber", t.getRefNumber(),
+                        "type", t.getAccountId().equals(accountId) ? "DEBIT" : "CREDIT",
+                        "amount", t.getAmount(),
+                        "status", t.getStatus(),
+                        "createdAt", t.getCreatedAt().toString(),
+                        "accountId", t.getAccountId(),
+                        "counterpartyAccountId", t.getCounterpartyAccountId() != null ? t.getCounterpartyAccountId() : ""
+                ))
+                .toList();
+        return ResponseEntity.ok(body);
     }
 }

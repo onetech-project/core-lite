@@ -16,4 +16,7 @@ public interface TransactionRepository extends JpaRepository<Transaction, UUID> 
 
     @Query("SELECT t FROM Transaction t WHERE t.accountId = :accountId AND t.createdAt >= :since")
     List<Transaction> findRecentByAccountId(@Param("accountId") UUID accountId, @Param("since") java.time.OffsetDateTime since);
+
+    @Query("SELECT t FROM Transaction t WHERE t.accountId = :accountId OR t.counterpartyAccountId = :accountId ORDER BY t.createdAt DESC")
+    List<Transaction> findByAccountIdOrCounterpartyAccountIdOrderByCreatedAtDesc(@Param("accountId") UUID accountId);
 }

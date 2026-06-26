@@ -1,19 +1,35 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import axios from 'axios'
 
-const ACCOUNT_ID = '550e8400-e29b-41d4-a716-446655440000'
-
 function Transfer() {
+  const [accounts, setAccounts] = useState([])
+  const [sourceAccountId, setSourceAccountId] = useState('')
+  const [recipientAccountId, setRecipientAccountId] = useState('')
   const [form, setForm] = useState({
-    counterpartyAccountId: '',
     amount: '',
-    merchantName: '',
+    receiverName: '',
     category: '',
     description: '',
     clientRef: ''
   })
   const [result, setResult] = useState(null)
   const [error, setError] = useState(null)
+
+  useEffect(() => {
+    const fetchAccounts = async () => {
+      try {
+        const res = await axios.get('/accounts')
+        setAccounts(res.data)
+        if (res.data.length > 0) {
+          setSourceAccountId(res.data[0].id)
+          setRecipientAccountId(res.data.length > 1 ? res.data[1].id : res.data[0].id)
+        }
+      } catch (err) {
+        console.error('Failed to fetch accounts:', err)
+      }
+    }
+    fetchAccounts()
+  }, [])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -22,7 +38,8 @@ function Transfer() {
 
     try {
       const res = await axios.post('/transactions/transfer', {
-        accountId: ACCOUNT_ID,
+        accountId: sourceAccountId,
+        counterpartyAccountId: recipientAccountId,
         ...form,
         amount: parseFloat(form.amount)
       })
@@ -32,6 +49,9 @@ function Transfer() {
     }
   }
 
+  const selectedAccount = accounts.find((a) => a.id === sourceAccountId)
+  const selectedRecipient = accounts.find((a) => a.id === recipientAccountId)
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-gray-900 mb-6">Transfer Funds</h1>
@@ -39,14 +59,42 @@ function Transfer() {
       <div className="bg-white shadow rounded-lg p-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700">Recipient Account ID</label>
-            <input
-              type="text"
-              value={form.counterpartyAccountId}
-              onChange={(e) => setForm({ ...form, counterpartyAccountId: e.target.value })}
+            <label className="block text-sm font-medium text-gray-700">Source of Fund</label>
+            <select
+              value={sourceAccountId}
+              onChange={(e) => setSourceAccountId(e.target.value)}
               className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               required
-            />
+            >
+              {accounts.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.accountNumber} &mdash; {account.accountType} &mdash; Rp {account.balance?.toLocaleString()}
+                </option>
+              ))}
+            </select>
+            {selectedAccount && (
+              <p className="mt-1 text-sm text-gray-500">
+                Balance: Rp {selectedAccount.balance?.toLocaleString()}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700">Recipient Account</label>
+            <select
+              value={recipientAccountId}
+              onChange={(e) => setRecipientAccountId(e.target.value)}
+              className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+              required
+            >
+              {accounts
+                .filter((a) => a.id !== sourceAccountId)
+                .map((account) => (
+                  <option key={account.id} value={account.id}>
+                    {account.accountNumber} &mdash; {account.accountType} &mdash; Rp {account.balance?.toLocaleString()}
+                  </option>
+                ))}
+            </select>
           </div>
 
           <div>
@@ -62,11 +110,11 @@ function Transfer() {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700">Merchant Name</label>
+              <label className="block text-sm font-medium text-gray-700">Receiver Name</label>
               <input
                 type="text"
-                value={form.merchantName}
-                onChange={(e) => setForm({ ...form, merchantName: e.target.value })}
+                value={form.receiverName}
+                onChange={(e) => setForm({ ...form, receiverName: e.target.value })}
                 className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
               />
             </div>

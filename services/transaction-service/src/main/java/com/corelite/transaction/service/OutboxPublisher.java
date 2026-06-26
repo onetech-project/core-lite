@@ -32,10 +32,16 @@ public class OutboxPublisher {
             try {
                 kafkaTemplate.send(event.getTopic(), event.getPayload()).get();
                 outboxRepository.markAsPublished(event.getId());
-                log.debug("Published event {} to topic {}", event.getId(), event.getTopic());
+                log.info("Published event {} to topic {}", event.getId(), event.getTopic());
             } catch (Exception e) {
                 log.error("Failed to publish event {}: {}", event.getId(), e.getMessage());
             }
+        }
+
+        if (pendingEvents.isEmpty()) {
+            log.debug("No pending outbox events");
+        } else {
+            log.info("Processed {} pending outbox events", pendingEvents.size());
         }
     }
 }

@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -17,6 +18,23 @@ public class AccountController {
 
     public AccountController(AccountService accountService) {
         this.accountService = accountService;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Map<String, Object>>> getAllAccounts() {
+        List<Account> accounts = accountService.getAllAccounts();
+        List<Map<String, Object>> body = accounts.stream()
+                .map(account -> Map.<String, Object>of(
+                        "id", account.getId(),
+                        "accountNumber", account.getAccountNumber(),
+                        "accountType", account.getAccountType(),
+                        "balance", account.getBalance(),
+                        "lockedBalance", account.getLockedBalance(),
+                        "status", account.getStatus(),
+                        "currency", account.getCurrency()
+                ))
+                .toList();
+        return ResponseEntity.ok(body);
     }
 
     @PostMapping
@@ -51,11 +69,45 @@ public class AccountController {
                             "accountNumber", account.getAccountNumber(),
                             "accountType", account.getAccountType(),
                             "balance", account.getBalance(),
+                            "lockedBalance", account.getLockedBalance(),
                             "status", account.getStatus(),
                             "createdAt", account.getCreatedAt().toString()
                     );
                     return ResponseEntity.ok(body);
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/lock")
+    public ResponseEntity<?> lockAmount(@RequestBody Map<String, Object> request) {
+        UUID accountId = UUID.fromString((String) request.get("accountId"));
+        BigDecimal amount = new BigDecimal(request.get("amount").toString());
+        accountService.lockAmount(accountId, amount);
+        return ResponseEntity.ok(Map.of("status", "locked"));
+    }
+
+    @PostMapping("/unlock")
+    public ResponseEntity<?> unlockAmount(@RequestBody Map<String, Object> request) {
+        UUID accountId = UUID.fromString((String) request.get("accountId"));
+        BigDecimal amount = new BigDecimal(request.get("amount").toString());
+        accountService.unlockAmount(accountId, amount);
+        return ResponseEntity.ok(Map.of("status", "unlocked"));
+    }
+
+    @PostMapping("/complete-transfer")
+    public ResponseEntity<?> completeTransfer(@RequestBody Map<String, Object> request) {
+        UUID sourceAccountId = UUID.fromString((String) request.get("sourceAccountId"));
+        UUID destinationAccountId = UUID.fromString((String) request.get("destinationAccountId"));
+        BigDecimal amount = new BigDecimal(request.get("amount").toString());
+        accountService.completeTransfer(sourceAccountId, destinationAccountId, amount);
+        return ResponseEntity.ok(Map.of("status", "completed"));
+    }
+
+    @PostMapping("/refund")
+    public ResponseEntity<?> refundAmount(@RequestBody Map<String, Object> request) {
+        UUID accountId = UUID.fromString((String) request.get("accountId"));
+        BigDecimal amount = new BigDecimal(request.get("amount").toString());
+        accountService.refundAmount(accountId, amount);
+        return ResponseEntity.ok(Map.of("status", "refunded"));
     }
 }

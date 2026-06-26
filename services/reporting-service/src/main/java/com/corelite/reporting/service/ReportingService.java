@@ -27,10 +27,10 @@ public class ReportingService {
         elasticRepository.save(document);
     }
 
-    public List<TransactionDocument> searchTransactions(String accountId, String merchantName) {
-        if (merchantName != null && !merchantName.isEmpty()) {
+    public List<TransactionDocument> searchTransactions(String accountId, String receiverName) {
+        if (receiverName != null && !receiverName.isEmpty()) {
             Criteria criteria = new Criteria("accountId").is(accountId)
-                    .and(new Criteria("merchantName").matches(merchantName));
+                    .and(new Criteria("receiverName").matches(receiverName));
             CriteriaQuery query = new CriteriaQuery(criteria);
             SearchHits<TransactionDocument> hits = elasticsearchOperations.search(query, TransactionDocument.class);
             return hits.getSearchHits().stream()

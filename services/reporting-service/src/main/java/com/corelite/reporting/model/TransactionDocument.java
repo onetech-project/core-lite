@@ -29,7 +29,7 @@ public class TransactionDocument {
     private String status;
 
     @Field(type = FieldType.Text, analyzer = "standard")
-    private String merchantName;
+    private String receiverName;
 
     @Field(type = FieldType.Keyword)
     private String category;
@@ -91,12 +91,12 @@ public class TransactionDocument {
         this.status = status;
     }
 
-    public String getMerchantName() {
-        return merchantName;
+    public String getReceiverName() {
+        return receiverName;
     }
 
-    public void setMerchantName(String merchantName) {
-        this.merchantName = merchantName;
+    public void setReceiverName(String receiverName) {
+        this.receiverName = receiverName;
     }
 
     public String getCategory() {

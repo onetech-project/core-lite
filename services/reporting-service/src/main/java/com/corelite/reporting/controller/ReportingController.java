@@ -18,8 +18,8 @@ public class ReportingController {
     @GetMapping("/transactions/search")
     public ResponseEntity<?> searchTransactions(
             @RequestParam String accountId,
-            @RequestParam(required = false) String merchantName) {
-        return ResponseEntity.ok(reportingService.searchTransactions(accountId, merchantName));
+            @RequestParam(required = false) String receiverName) {
+        return ResponseEntity.ok(reportingService.searchTransactions(accountId, receiverName));
     }
 
     @GetMapping("/spending/{accountId}")

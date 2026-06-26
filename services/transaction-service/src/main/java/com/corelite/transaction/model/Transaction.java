@@ -1,7 +1,9 @@
 package com.corelite.transaction.model;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.annotations.UuidGenerator;
+import org.hibernate.type.SqlTypes;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -32,8 +34,8 @@ public class Transaction {
     @Column(name = "fraud_score")
     private Double fraudScore;
 
-    @Column(name = "merchant_name", length = 200)
-    private String merchantName;
+    @Column(name = "receiver_name", length = 200)
+    private String receiverName;
 
     @Column(length = 50)
     private String category;
@@ -41,6 +43,7 @@ public class Transaction {
     private String description;
 
     @Column(columnDefinition = "jsonb")
+    @JdbcTypeCode(SqlTypes.JSON)
     private String metadata;
 
     @Column(name = "created_at", nullable = false)
@@ -71,8 +74,8 @@ public class Transaction {
     public Double getFraudScore() { return fraudScore; }
     public void setFraudScore(Double fraudScore) { this.fraudScore = fraudScore; }
 
-    public String getMerchantName() { return merchantName; }
-    public void setMerchantName(String merchantName) { this.merchantName = merchantName; }
+    public String getReceiverName() { return receiverName; }
+    public void setReceiverName(String receiverName) { this.receiverName = receiverName; }
 
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }

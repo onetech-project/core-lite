@@ -35,7 +35,7 @@ public class TransactionCompletedListener {
             doc.setAmount(new BigDecimal(event.get("amount").toString()));
             doc.setType((String) event.get("type"));
             doc.setStatus("COMPLETED");
-            doc.setMerchantName((String) event.get("merchantName"));
+            doc.setReceiverName((String) event.get("receiverName"));
             doc.setCategory((String) event.get("category"));
             doc.setCreatedAt(OffsetDateTime.parse((String) event.get("createdAt")));
             doc.setFraudScore(event.get("fraudScore") != null ? ((Number) event.get("fraudScore")).doubleValue() : null);

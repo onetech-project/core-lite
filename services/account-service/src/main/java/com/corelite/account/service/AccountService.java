@@ -7,6 +7,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -80,8 +81,69 @@ public class AccountService {
         redisTemplate.delete("balance:" + accountId);
     }
 
+    @Transactional
+    public void lockAmount(UUID accountId, BigDecimal amount) {
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+
+        BigDecimal available = account.getBalance().subtract(account.getLockedBalance());
+        if (available.compareTo(amount) < 0) {
+            throw new RuntimeException("Insufficient available balance");
+        }
+
+        account.setLockedBalance(account.getLockedBalance().add(amount));
+        accountRepository.save(account);
+
+        redisTemplate.delete("balance:" + accountId);
+    }
+
+    @Transactional
+    public void unlockAmount(UUID accountId, BigDecimal amount) {
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+
+        account.setLockedBalance(account.getLockedBalance().subtract(amount));
+        accountRepository.save(account);
+
+        redisTemplate.delete("balance:" + accountId);
+    }
+
+    @Transactional
+    public void completeTransfer(UUID sourceAccountId, UUID destinationAccountId, BigDecimal amount) {
+        Account source = accountRepository.findById(sourceAccountId)
+                .orElseThrow(() -> new RuntimeException("Source account not found"));
+        Account destination = accountRepository.findById(destinationAccountId)
+                .orElseThrow(() -> new RuntimeException("Destination account not found"));
+
+        source.setBalance(source.getBalance().subtract(amount));
+        source.setLockedBalance(source.getLockedBalance().subtract(amount));
+        destination.setBalance(destination.getBalance().add(amount));
+
+        accountRepository.save(source);
+        accountRepository.save(destination);
+
+        redisTemplate.delete("balance:" + sourceAccountId);
+        redisTemplate.delete("balance:" + destinationAccountId);
+    }
+
+    @Transactional
+    public void refundAmount(UUID accountId, BigDecimal amount) {
+        Account account = accountRepository.findById(accountId)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+
+        account.setLockedBalance(account.getLockedBalance().subtract(amount));
+        accountRepository.save(account);
+
+        redisTemplate.delete("balance:" + accountId);
+    }
+
     @Transactional(readOnly = true)
     public Optional<Account> getAccount(UUID accountId) {
         return accountRepository.findById(accountId);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Account> getAllAccounts() {
+        return accountRepository.findAll();
     }
 }
